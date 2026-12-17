@@ -1,82 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#141820"
+    android:background="#000000"
     android:orientation="vertical"
-    android:descendantFocusability="afterDescendants"
     android:padding="12dp">
 
-    <LinearLayout
+    <EditText
+        android:id="@+id/searchApps"
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <LinearLayout
-            android:id="@+id/searchContainer"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingLeft="14dp"
-            android:paddingRight="8dp"
-            android:descendantFocusability="afterDescendants">
-
-            <com.tu.launcher.GoogleLogoView
-                android:id="@+id/googleSearchButton"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:clickable="true"
-                android:contentDescription="@string/google_search"
-                android:focusable="true" />
-
-            <EditText
-                android:id="@+id/searchApps"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@null"
-                android:clickable="true"
-                android:cursorVisible="true"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:hint="@string/search_apps"
-                android:imeOptions="actionSearch"
-                android:inputType="text|textNoSuggestions"
-                android:singleLine="true"
-                android:textColor="#202124"
-                android:textColorHint="#5F6368"
-                android:textSize="15sp" />
-
-            <ImageView
-                android:id="@+id/voiceSearchButton"
-                android:layout_width="38dp"
-                android:layout_height="match_parent"
-                android:contentDescription="@string/voice_search"
-                android:padding="9dp"
-                android:src="@drawable/ic_microphone" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/settingsButton"
-            android:layout_width="48dp"
-            android:layout_height="match_parent"
-            android:contentDescription="@string/settings_title"
-            android:gravity="center"
-            android:text="⚙"
-            android:textColor="#FFFFFF"
-            android:textSize="25sp" />
-    </LinearLayout>
+        android:layout_height="48dp"
+        android:background="@drawable/rounded_grey"
+        android:hint="@string/search_apps"
+        android:imeOptions="actionSearch"
+        android:inputType="text|textNoSuggestions"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:singleLine="true"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#BBBBBB"
+        android:textSize="16sp" />
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="20dp"
-        android:layout_marginBottom="8dp">
+        android:layout_marginTop="12dp">
 
         <GridView
             android:id="@+id/appsGrid"
@@ -96,36 +45,7 @@
             android:layout_height="match_parent"
             android:gravity="center"
             android:text="@string/no_apps"
-            android:textColor="#B9BEC6"
+            android:textColor="#BBBBBB"
             android:visibility="gone" />
     </FrameLayout>
-
-    <LinearLayout
-        android:id="@+id/chooseAppsButton"
-        android:layout_width="wrap_content"
-        android:layout_height="46dp"
-        android:layout_gravity="center_horizontal"
-        android:background="@drawable/chooser_button_background"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:paddingLeft="18dp"
-        android:paddingRight="18dp">
-
-        <ImageView
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_grid" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="8dp"
-            android:text="@string/choose_apps_button"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-    </LinearLayout>
 </LinearLayout>
