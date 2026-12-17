@@ -2,7 +2,7 @@
 
 Lanzador de aplicaciones Android con cuadrícula, búsqueda y navegación por foco, pensado para la pantalla cuadrada y el teclado/trackpad del BlackBerry Classic.
 
-El launcher lista las aplicaciones instaladas que tienen una actividad de inicio, filtra por nombre y usa los iconos que cada aplicación proporciona. La pantalla principal deja elegir las apps visibles en una lista desplazable; la barra abre Google al tocar la G o pulsar Buscar y usa el dictado si el dispositivo dispone de reconocimiento de voz. Incluye temas de color con iconos en cuadrados redondeados y un ajuste para abrir cada app en una tarea separada, de modo que al salir de ella el sistema pueda volver al launcher. El botón Atrás sigue respetando la navegación interna de cada aplicación.
+El launcher lista las aplicaciones instaladas que tienen una actividad de inicio, filtra por nombre y conserva el icono original que cada aplicación proporciona, sin recortarlo. La pantalla principal deja elegir las apps visibles en una lista desplazable; la barra de búsqueda acepta texto y abre Google al tocar la G o pulsar Buscar. También usa el dictado si el dispositivo dispone de reconocimiento de voz. Incluye temas de color con mosaicos redondeados y un ajuste para abrir cada app en una tarea separada, de modo que al salir de ella el sistema pueda volver al launcher. El botón Atrás sigue respetando la navegación interna de cada aplicación.
 
 ## Compatibilidad y límites
 

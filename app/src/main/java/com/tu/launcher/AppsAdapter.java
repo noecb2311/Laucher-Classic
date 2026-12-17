@@ -3,9 +3,7 @@ package com.tu.launcher;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Path;
 import android.graphics.Rect;
-import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -27,7 +25,7 @@ public class AppsAdapter extends BaseAdapter {
     private final Context context;
     private final List<AppInfo> allApps = new ArrayList<>();
     private final List<AppInfo> visibleApps = new ArrayList<>();
-    private final LruCache<String, Drawable> roundedIconCache = new LruCache<>(32);
+    private final LruCache<String, Drawable> iconCache = new LruCache<>(32);
     private final Set<String> selectedPackages = new HashSet<>();
     private String currentQuery = "";
     private boolean favoritesConfigured;
@@ -116,15 +114,15 @@ public class AppsAdapter extends BaseAdapter {
                 context.getResources().getDisplayMetrics().density * 13
         );
         holder.icon.setBackgroundDrawable(iconBackground);
-        holder.icon.setImageDrawable(makeRoundedIcon(app));
+        holder.icon.setImageDrawable(makeCenteredIcon(app));
         holder.name.setText(app.label);
         holder.name.setTextColor(textColor);
         return row;
     }
 
-    private Drawable makeRoundedIcon(AppInfo app) {
+    private Drawable makeCenteredIcon(AppInfo app) {
         String cacheKey = app.packageName + ":" + iconTheme;
-        Drawable cached = roundedIconCache.get(cacheKey);
+        Drawable cached = iconCache.get(cacheKey);
         if (cached != null) {
             return cached;
         }
@@ -132,19 +130,14 @@ public class AppsAdapter extends BaseAdapter {
         int size = (int) (context.getResources().getDisplayMetrics().density * 64);
         Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
-        Path clip = new Path();
-        float radius = size * (iconTheme == 2 ? 0.18f : 0.25f);
-        clip.addRoundRect(new RectF(0, 0, size, size), radius, radius, Path.Direction.CW);
         Rect originalBounds = new Rect(app.icon.getBounds());
-        canvas.save();
-        canvas.clipPath(clip);
-        app.icon.setBounds(0, 0, size, size);
+        int inset = (int) (context.getResources().getDisplayMetrics().density * 7);
+        app.icon.setBounds(inset, inset, size - inset, size - inset);
         app.icon.draw(canvas);
-        canvas.restore();
         app.icon.setBounds(originalBounds);
-        Drawable roundedIcon = new BitmapDrawable(context.getResources(), bitmap);
-        roundedIconCache.put(cacheKey, roundedIcon);
-        return roundedIcon;
+        Drawable centeredIcon = new BitmapDrawable(context.getResources(), bitmap);
+        iconCache.put(cacheKey, centeredIcon);
+        return centeredIcon;
     }
 
     private static class ViewHolder {

@@ -6,6 +6,9 @@ import android.content.ActivityNotFoundException;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.ActivityInfo;
+import android.content.pm.PackageInfo;
+import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.app.AlertDialog;
@@ -13,20 +16,25 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.CheckedTextView;
 import android.widget.EditText;
 import android.widget.GridView;
 import android.widget.ImageView;
+import android.widget.BaseAdapter;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.RadioGroup;
-import android.widget.ScrollView;
 import android.widget.TextView;
+import android.view.inputmethod.InputMethodManager;
 import android.view.inputmethod.EditorInfo;
 import android.speech.RecognizerIntent;
 import android.widget.Toast;
+import android.graphics.drawable.Drawable;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -41,6 +49,7 @@ public class MainActivity extends Activity {
     private static final String KEY_RETURN_TO_LAUNCHER = "return_to_launcher";
     private static final String KEY_SELECTED_APPS = "selected_apps";
     private static final String KEY_FAVORITES_CONFIGURED = "favorites_configured";
+    private static final String TAG = "ClassicLauncher";
     private static final int THEME_COLORFUL = 0;
     private static final int THEME_LIGHT = 1;
     private static final int THEME_MONOCHROME = 2;
@@ -74,8 +83,6 @@ public class MainActivity extends Activity {
         favoritesConfigured = preferences.getBoolean(KEY_FAVORITES_CONFIGURED, false);
 
         rootLayout = (LinearLayout) findViewById(R.id.rootLayout);
-        rootLayout.setFocusableInTouchMode(true);
-        rootLayout.requestFocus();
         searchContainer = (LinearLayout) findViewById(R.id.searchContainer);
         settingsButton = (TextView) findViewById(R.id.settingsButton);
         googleSearchButton = findViewById(R.id.googleSearchButton);
@@ -94,6 +101,11 @@ public class MainActivity extends Activity {
         });
 
         searchField = (EditText) findViewById(R.id.searchApps);
+        searchField.setFocusable(true);
+        searchField.setFocusableInTouchMode(true);
+        searchField.setClickable(true);
+        searchField.setOnClickListener(view -> focusSearchField());
+        searchContainer.setOnClickListener(view -> focusSearchField());
         emptyState = (TextView) findViewById(R.id.emptyState);
         settingsButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -153,7 +165,7 @@ public class MainActivity extends Activity {
         List<AppInfo> launchableApps = new ArrayList<>();
         for (ApplicationInfo app : installedApps) {
             if (!getPackageName().equals(app.packageName) && app.enabled) {
-                Intent launchIntent = packageManager.getLaunchIntentForPackage(app.packageName);
+                Intent launchIntent = findLaunchIntent(packageManager, app);
                 if (launchIntent != null) {
                     launchableApps.add(new AppInfo(
                             app.packageName,
@@ -188,6 +200,42 @@ public class MainActivity extends Activity {
                 searchField.setText(results.get(0));
             }
         }
+    }
+
+    private Intent findLaunchIntent(PackageManager packageManager, ApplicationInfo app) {
+        Intent launchIntent = packageManager.getLaunchIntentForPackage(app.packageName);
+        if (launchIntent != null) {
+            return launchIntent;
+        }
+
+        Intent mainIntent = new Intent(Intent.ACTION_MAIN);
+        mainIntent.setPackage(app.packageName);
+        List<ResolveInfo> mainActivities = packageManager.queryIntentActivities(mainIntent, 0);
+        for (ResolveInfo resolved : mainActivities) {
+            ActivityInfo activity = resolved.activityInfo;
+            if (activity != null && activity.enabled && activity.exported) {
+                return new Intent(Intent.ACTION_MAIN).setClassName(app.packageName, activity.name);
+            }
+        }
+
+        try {
+            PackageInfo packageInfo = packageManager.getPackageInfo(
+                    app.packageName,
+                    PackageManager.GET_ACTIVITIES
+            );
+            if (packageInfo.activities != null) {
+                for (ActivityInfo activity : packageInfo.activities) {
+                    if (activity.enabled && activity.exported) {
+                        return new Intent(Intent.ACTION_MAIN)
+                                .setClassName(app.packageName, activity.name);
+                    }
+                }
+            }
+        } catch (PackageManager.NameNotFoundException exception) {
+            Log.w(TAG, "Installed package disappeared while reading its activities: "
+                    + app.packageName, exception);
+        }
+        return null;
     }
 
     private void launchApp(AppInfo app) {
@@ -238,8 +286,6 @@ public class MainActivity extends Activity {
 
     private void showAppPicker() {
         final Map<String, Boolean> checkedApps = new HashMap<>();
-        final List<CheckBox> appRows = new ArrayList<>();
-        final List<AppInfo> rowApps = new ArrayList<>();
         for (int i = 0; i < availableApps.size(); i++) {
             AppInfo app = availableApps.get(i);
             checkedApps.put(app.packageName,
@@ -248,8 +294,6 @@ public class MainActivity extends Activity {
 
         LinearLayout pickerContent = new LinearLayout(this);
         pickerContent.setOrientation(LinearLayout.VERTICAL);
-        pickerContent.setFocusableInTouchMode(true);
-        pickerContent.requestFocus();
         int sidePadding = (int) (16 * getResources().getDisplayMetrics().density);
         pickerContent.setPadding(sidePadding, 0, sidePadding, 0);
 
@@ -270,39 +314,22 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT
         ));
 
-        ScrollView appScroll = new ScrollView(this);
-        appScroll.setFillViewport(true);
-        appScroll.setVerticalScrollBarEnabled(true);
-        LinearLayout appList = new LinearLayout(this);
-        appList.setOrientation(LinearLayout.VERTICAL);
-        appScroll.addView(appList, new ScrollView.LayoutParams(
-                ScrollView.LayoutParams.MATCH_PARENT,
-                ScrollView.LayoutParams.WRAP_CONTENT
-        ));
-        int scrollHeight = (int) (getResources().getDisplayMetrics().heightPixels * 0.42f);
-        pickerContent.addView(appScroll, new LinearLayout.LayoutParams(
+        AppPickerAdapter pickerAdapter = new AppPickerAdapter(availableApps, checkedApps);
+        ListView appList = new ListView(this);
+        appList.setAdapter(pickerAdapter);
+        appList.setVerticalScrollBarEnabled(true);
+        appList.setItemsCanFocus(false);
+        appList.setOnItemClickListener((parent, view, position, id) -> {
+            AppInfo app = pickerAdapter.getItem(position);
+            checkedApps.put(app.packageName, !Boolean.TRUE.equals(
+                    checkedApps.get(app.packageName)
+            ));
+            pickerAdapter.notifyDataSetChanged();
+        });
+        int scrollHeight = (int) (getResources().getDisplayMetrics().heightPixels * 0.45f);
+        pickerContent.addView(appList, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, scrollHeight
         ));
-
-        for (AppInfo app : availableApps) {
-            CheckBox row = new CheckBox(this);
-            row.setText(app.label);
-            row.setTextSize(15);
-            row.setMinHeight((int) (52 * getResources().getDisplayMetrics().density));
-            int iconSize = (int) (36 * getResources().getDisplayMetrics().density);
-            app.icon.setBounds(0, 0, iconSize, iconSize);
-            row.setCompoundDrawables(app.icon, null, null, null);
-            row.setCompoundDrawablePadding(sidePadding / 2);
-            row.setChecked(Boolean.TRUE.equals(checkedApps.get(app.packageName)));
-            row.setOnCheckedChangeListener((button, isChecked) ->
-                    checkedApps.put(app.packageName, isChecked));
-            appList.addView(row, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            ));
-            appRows.add(row);
-            rowApps.add(app);
-        }
 
         appSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -311,12 +338,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                String query = s.toString().trim().toLowerCase(java.util.Locale.getDefault());
-                for (int i = 0; i < appRows.size(); i++) {
-                    boolean matches = rowApps.get(i).label
-                            .toLowerCase(java.util.Locale.getDefault()).contains(query);
-                    appRows.get(i).setVisibility(matches ? View.VISIBLE : View.GONE);
-                }
+                pickerAdapter.filter(s.toString());
             }
 
             @Override
@@ -325,16 +347,7 @@ public class MainActivity extends Activity {
         });
 
         toggleAll.setOnClickListener(view -> {
-            boolean selectAll = false;
-            for (Boolean checked : checkedApps.values()) {
-                if (!checked) {
-                    selectAll = true;
-                    break;
-                }
-            }
-            for (int i = 0; i < appRows.size(); i++) {
-                appRows.get(i).setChecked(selectAll);
-            }
+            pickerAdapter.toggleAll();
         });
 
         new AlertDialog.Builder(this)
@@ -357,6 +370,98 @@ public class MainActivity extends Activity {
                     updateEmptyState();
                 })
                 .show();
+    }
+
+    private void focusSearchField() {
+        searchField.requestFocus();
+        searchField.setSelection(searchField.length());
+        searchField.post(() -> {
+            InputMethodManager inputMethodManager =
+                    (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (inputMethodManager != null) {
+                inputMethodManager.showSoftInput(
+                        searchField,
+                        InputMethodManager.SHOW_IMPLICIT
+                );
+            }
+        });
+    }
+
+    private final class AppPickerAdapter extends BaseAdapter {
+        private final List<AppInfo> allApps;
+        private final List<AppInfo> filteredApps = new ArrayList<>();
+        private final Map<String, Boolean> checkedApps;
+
+        AppPickerAdapter(List<AppInfo> apps, Map<String, Boolean> checkedApps) {
+            this.allApps = new ArrayList<>(apps);
+            this.filteredApps.addAll(apps);
+            this.checkedApps = checkedApps;
+        }
+
+        void filter(String query) {
+            String normalizedQuery = query.trim().toLowerCase(java.util.Locale.getDefault());
+            filteredApps.clear();
+            for (AppInfo app : allApps) {
+                if (app.label.toLowerCase(java.util.Locale.getDefault()).contains(normalizedQuery)
+                        || app.packageName.toLowerCase(java.util.Locale.getDefault())
+                        .contains(normalizedQuery)) {
+                    filteredApps.add(app);
+                }
+            }
+            notifyDataSetChanged();
+        }
+
+        void toggleAll() {
+            boolean selectAll = false;
+            for (Boolean checked : checkedApps.values()) {
+                if (!Boolean.TRUE.equals(checked)) {
+                    selectAll = true;
+                    break;
+                }
+            }
+            for (AppInfo app : allApps) {
+                checkedApps.put(app.packageName, selectAll);
+            }
+            notifyDataSetChanged();
+        }
+
+        @Override
+        public int getCount() {
+            return filteredApps.size();
+        }
+
+        @Override
+        public AppInfo getItem(int position) {
+            return filteredApps.get(position);
+        }
+
+        @Override
+        public long getItemId(int position) {
+            return position;
+        }
+
+        @Override
+        public View getView(int position, View convertView, android.view.ViewGroup parent) {
+            CheckedTextView row = convertView instanceof CheckedTextView
+                    ? (CheckedTextView) convertView
+                    : (CheckedTextView) getLayoutInflater().inflate(
+                            android.R.layout.simple_list_item_multiple_choice,
+                            parent,
+                            false
+                    );
+            AppInfo app = getItem(position);
+            row.setText(app.label);
+            row.setTextSize(15);
+            row.setMinHeight((int) (52 * getResources().getDisplayMetrics().density));
+            row.setCompoundDrawablePadding((int) (8 * getResources().getDisplayMetrics().density));
+            Drawable icon = app.icon.getConstantState() == null
+                    ? app.icon : app.icon.getConstantState().newDrawable().mutate();
+            int iconSize = (int) (36 * getResources().getDisplayMetrics().density);
+            icon.setBounds(0, 0, iconSize, iconSize);
+            row.setCompoundDrawables(icon, null, null, null);
+            row.setChecked(Boolean.TRUE.equals(checkedApps.get(app.packageName)));
+            return row;
+        }
     }
 
     private void openGoogleSearch() {
