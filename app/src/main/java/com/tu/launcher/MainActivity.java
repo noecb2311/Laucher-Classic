@@ -74,6 +74,8 @@ public class MainActivity extends Activity {
         favoritesConfigured = preferences.getBoolean(KEY_FAVORITES_CONFIGURED, false);
 
         rootLayout = (LinearLayout) findViewById(R.id.rootLayout);
+        rootLayout.setFocusableInTouchMode(true);
+        rootLayout.requestFocus();
         searchContainer = (LinearLayout) findViewById(R.id.searchContainer);
         settingsButton = (TextView) findViewById(R.id.settingsButton);
         googleSearchButton = findViewById(R.id.googleSearchButton);
@@ -246,6 +248,8 @@ public class MainActivity extends Activity {
 
         LinearLayout pickerContent = new LinearLayout(this);
         pickerContent.setOrientation(LinearLayout.VERTICAL);
+        pickerContent.setFocusableInTouchMode(true);
+        pickerContent.requestFocus();
         int sidePadding = (int) (16 * getResources().getDisplayMetrics().density);
         pickerContent.setPadding(sidePadding, 0, sidePadding, 0);
 
