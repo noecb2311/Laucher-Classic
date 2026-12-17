@@ -21,20 +21,31 @@
         android:textColorHint="#BBBBBB"
         android:textSize="16sp" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerApps"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="12dp" />
+        android:layout_marginTop="12dp">
 
-    <TextView
-        android:id="@+id/emptyState"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:text="@string/no_apps"
-        android:textColor="#BBBBBB"
-        android:visibility="gone" />
+        <GridView
+            android:id="@+id/appsGrid"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:columnWidth="84dp"
+            android:gravity="center"
+            android:horizontalSpacing="0dp"
+            android:listSelector="@drawable/app_item_background"
+            android:numColumns="4"
+            android:stretchMode="columnWidth"
+            android:verticalSpacing="4dp" />
+
+        <TextView
+            android:id="@+id/emptyState"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="@string/no_apps"
+            android:textColor="#BBBBBB"
+            android:visibility="gone" />
+    </FrameLayout>
 </LinearLayout>
