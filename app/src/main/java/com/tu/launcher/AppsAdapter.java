@@ -65,8 +65,8 @@ public class AppsAdapter extends BaseAdapter {
         if (row == null) {
             row = LayoutInflater.from(context).inflate(R.layout.item_app, parent, false);
             holder = new ViewHolder();
-            holder.icon = row.findViewById(R.id.iconApp);
-            holder.name = row.findViewById(R.id.nameApp);
+            holder.icon = (ImageView) row.findViewById(R.id.iconApp);
+            holder.name = (TextView) row.findViewById(R.id.nameApp);
             row.setTag(holder);
         } else {
             holder = (ViewHolder) row.getTag();

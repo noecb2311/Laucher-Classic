@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        appsGrid = findViewById(R.id.appsGrid);
+        appsGrid = (GridView) findViewById(R.id.appsGrid);
         appsAdapter = new AppsAdapter(this);
         appsGrid.setAdapter(appsAdapter);
         appsGrid.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -39,8 +39,8 @@ public class MainActivity extends Activity {
             }
         });
 
-        searchField = findViewById(R.id.searchApps);
-        emptyState = findViewById(R.id.emptyState);
+        searchField = (EditText) findViewById(R.id.searchApps);
+        emptyState = (TextView) findViewById(R.id.emptyState);
         searchField.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
