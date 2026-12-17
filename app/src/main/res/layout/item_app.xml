@@ -7,9 +7,10 @@
     android:padding="6dp">
     <ImageView
         android:id="@+id/iconApp"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        android:background="@drawable/rounded_grey" />
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/rounded_grey"
+        android:scaleType="fitCenter" />
     <TextView
         android:id="@+id/nameApp"
         android:layout_width="wrap_content"

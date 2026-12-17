@@ -1,7 +1,14 @@
 package com.tu.launcher;
 
 import android.content.Context;
-import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Path;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.util.LruCache;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,28 +22,42 @@ import java.util.Locale;
 
 public class AppsAdapter extends BaseAdapter {
     private final Context context;
-    private final List<ResolveInfo> allApps = new ArrayList<>();
-    private final List<ResolveInfo> visibleApps = new ArrayList<>();
+    private final List<AppInfo> allApps = new ArrayList<>();
+    private final List<AppInfo> visibleApps = new ArrayList<>();
+    private final LruCache<String, Drawable> roundedIconCache = new LruCache<>(32);
     private String currentQuery = "";
+    private int iconTheme;
+    private int iconBackgroundColor = 0xff353e4c;
+    private int textColor = 0xffffffff;
 
     public AppsAdapter(Context context) {
         this.context = context;
     }
 
-    public void setApps(List<ResolveInfo> apps) {
+    public void setApps(List<AppInfo> apps) {
         allApps.clear();
         allApps.addAll(apps);
         filter(currentQuery);
+    }
+
+    public void setIconTheme(int iconTheme) {
+        this.iconTheme = iconTheme;
+        notifyDataSetChanged();
+    }
+
+    public void setPalette(int iconBackgroundColor, int textColor) {
+        this.iconBackgroundColor = iconBackgroundColor;
+        this.textColor = textColor;
+        notifyDataSetChanged();
     }
 
     public void filter(String query) {
         currentQuery = query;
         visibleApps.clear();
         String normalizedQuery = query.trim().toLowerCase(Locale.getDefault());
-        for (ResolveInfo app : allApps) {
-            String label = app.loadLabel(context.getPackageManager()).toString();
+        for (AppInfo app : allApps) {
             if (normalizedQuery.length() == 0
-                    || label.toLowerCase(Locale.getDefault()).contains(normalizedQuery)) {
+                    || app.label.toLowerCase(Locale.getDefault()).contains(normalizedQuery)) {
                 visibleApps.add(app);
             }
         }
@@ -49,7 +70,7 @@ public class AppsAdapter extends BaseAdapter {
     }
 
     @Override
-    public ResolveInfo getItem(int position) {
+    public AppInfo getItem(int position) {
         return visibleApps.get(position);
     }
 
@@ -72,10 +93,37 @@ public class AppsAdapter extends BaseAdapter {
             holder = (ViewHolder) row.getTag();
         }
 
-        ResolveInfo app = getItem(position);
-        holder.icon.setImageDrawable(app.loadIcon(context.getPackageManager()));
-        holder.name.setText(app.loadLabel(context.getPackageManager()));
+        AppInfo app = getItem(position);
+        holder.icon.setBackgroundColor(iconBackgroundColor);
+        holder.icon.setImageDrawable(makeRoundedIcon(app));
+        holder.name.setText(app.label);
+        holder.name.setTextColor(textColor);
         return row;
+    }
+
+    private Drawable makeRoundedIcon(AppInfo app) {
+        String cacheKey = app.packageName + ":" + iconTheme;
+        Drawable cached = roundedIconCache.get(cacheKey);
+        if (cached != null) {
+            return cached;
+        }
+
+        int size = (int) (context.getResources().getDisplayMetrics().density * 64);
+        Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        Path clip = new Path();
+        float radius = size * (iconTheme == 2 ? 0.18f : 0.25f);
+        clip.addRoundRect(new RectF(0, 0, size, size), radius, radius, Path.Direction.CW);
+        Rect originalBounds = new Rect(app.icon.getBounds());
+        canvas.save();
+        canvas.clipPath(clip);
+        app.icon.setBounds(0, 0, size, size);
+        app.icon.draw(canvas);
+        canvas.restore();
+        app.icon.setBounds(originalBounds);
+        Drawable roundedIcon = new BitmapDrawable(context.getResources(), bitmap);
+        roundedIconCache.put(cacheKey, roundedIcon);
+        return roundedIcon;
     }
 
     private static class ViewHolder {

@@ -1,5 +1,13 @@
 <resources>
     <string name="search_apps">Buscar aplicaciones</string>
+    <string name="all_apps">Todas las aplicaciones</string>
     <string name="no_apps">No hay aplicaciones disponibles</string>
     <string name="no_search_results">No se encontraron aplicaciones</string>
+    <string name="settings_title">Ajustes del launcher</string>
+    <string name="icon_theme">Tema de iconos</string>
+    <string name="theme_colorful">Material color</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_monochrome">Monocromático</string>
+    <string name="return_to_launcher">Volver al launcher al salir de una app</string>
+    <string name="return_to_launcher_description">Abre las apps en una tarea separada. Cada app conserva su propio botón Atrás; al salir de ella, Android puede volver al launcher.</string>
 </resources>

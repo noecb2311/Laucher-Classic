@@ -1,31 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="#141820"
     android:orientation="vertical"
     android:padding="12dp">
 
-    <EditText
-        android:id="@+id/searchApps"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:background="@drawable/rounded_grey"
-        android:hint="@string/search_apps"
-        android:imeOptions="actionSearch"
-        android:inputType="text|textNoSuggestions"
-        android:paddingLeft="12dp"
-        android:paddingRight="12dp"
-        android:singleLine="true"
+        android:layout_height="52dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/searchContainer"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="14dp"
+            android:paddingRight="8dp">
+
+            <TextView
+                android:layout_width="32dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="G"
+                android:textColor="#4285F4"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/searchApps"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/search_apps"
+                android:imeOptions="actionSearch"
+                android:inputType="text|textNoSuggestions"
+                android:singleLine="true"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#B9BEC6"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/settingsButton"
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/settings_title"
+            android:gravity="center"
+            android:text="⚙"
+            android:textColor="#FFFFFF"
+            android:textSize="25sp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:layout_marginBottom="8dp"
+        android:text="@string/all_apps"
         android:textColor="#FFFFFF"
-        android:textColorHint="#BBBBBB"
-        android:textSize="16sp" />
+        android:textSize="18sp"
+        android:textStyle="bold" />
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="12dp">
+        android:layout_weight="1">
 
         <GridView
             android:id="@+id/appsGrid"
@@ -45,7 +91,7 @@
             android:layout_height="match_parent"
             android:gravity="center"
             android:text="@string/no_apps"
-            android:textColor="#BBBBBB"
+            android:textColor="#B9BEC6"
             android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>
