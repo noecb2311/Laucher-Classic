@@ -2,6 +2,7 @@ package com.tu.launcher;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.ActivityNotFoundException;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ApplicationInfo;
@@ -17,10 +18,13 @@ import android.widget.AdapterView;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.GridView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.view.inputmethod.EditorInfo;
+import android.speech.RecognizerIntent;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,9 +35,12 @@ public class MainActivity extends Activity {
     private static final String PREFERENCES = "launcher_preferences";
     private static final String KEY_ICON_THEME = "icon_theme";
     private static final String KEY_RETURN_TO_LAUNCHER = "return_to_launcher";
+    private static final String KEY_SELECTED_APPS = "selected_apps";
+    private static final String KEY_FAVORITES_CONFIGURED = "favorites_configured";
     private static final int THEME_COLORFUL = 0;
     private static final int THEME_LIGHT = 1;
     private static final int THEME_MONOCHROME = 2;
+    private static final int REQUEST_VOICE_SEARCH = 1;
 
     private AppsAdapter appsAdapter;
     private GridView appsGrid;
@@ -42,6 +49,11 @@ public class MainActivity extends Activity {
     private LinearLayout rootLayout;
     private LinearLayout searchContainer;
     private TextView settingsButton;
+    private View chooseAppsButton;
+    private ImageView voiceSearchButton;
+    private List<AppInfo> availableApps = new ArrayList<>();
+    private final java.util.Set<String> selectedApps = new java.util.HashSet<>();
+    private boolean favoritesConfigured;
     private int iconTheme;
     private boolean returnToLauncher;
 
@@ -53,13 +65,18 @@ public class MainActivity extends Activity {
         SharedPreferences preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE);
         iconTheme = preferences.getInt(KEY_ICON_THEME, THEME_COLORFUL);
         returnToLauncher = preferences.getBoolean(KEY_RETURN_TO_LAUNCHER, true);
+        selectedApps.addAll(preferences.getStringSet(KEY_SELECTED_APPS, new java.util.HashSet<String>()));
+        favoritesConfigured = preferences.getBoolean(KEY_FAVORITES_CONFIGURED, false);
 
         rootLayout = (LinearLayout) findViewById(R.id.rootLayout);
         searchContainer = (LinearLayout) findViewById(R.id.searchContainer);
         settingsButton = (TextView) findViewById(R.id.settingsButton);
+        chooseAppsButton = findViewById(R.id.chooseAppsButton);
+        voiceSearchButton = (ImageView) findViewById(R.id.voiceSearchButton);
         appsGrid = (GridView) findViewById(R.id.appsGrid);
         appsAdapter = new AppsAdapter(this);
         appsAdapter.setIconTheme(iconTheme);
+        appsAdapter.setHomeSelection(selectedApps, favoritesConfigured);
         appsGrid.setAdapter(appsAdapter);
         appsGrid.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
@@ -74,6 +91,18 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View view) {
                 showSettings();
+            }
+        });
+        chooseAppsButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                showAppPicker();
+            }
+        });
+        voiceSearchButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                startVoiceSearch();
             }
         });
         applyTheme();
@@ -134,8 +163,23 @@ public class MainActivity extends Activity {
             }
         });
 
+        availableApps = launchableApps;
         appsAdapter.setApps(launchableApps);
+        appsAdapter.setHomeSelection(selectedApps, favoritesConfigured);
         updateEmptyState();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_VOICE_SEARCH
+                && resultCode == RESULT_OK
+                && data != null) {
+            ArrayList<String> results = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (results != null && !results.isEmpty()) {
+                searchField.setText(results.get(0));
+            }
+        }
     }
 
     private void launchApp(AppInfo app) {
@@ -184,6 +228,53 @@ public class MainActivity extends Activity {
                 .show();
     }
 
+    private void showAppPicker() {
+        final String[] labels = new String[availableApps.size()];
+        final boolean[] checked = new boolean[availableApps.size()];
+        for (int i = 0; i < availableApps.size(); i++) {
+            AppInfo app = availableApps.get(i);
+            labels[i] = app.label;
+            checked[i] = favoritesConfigured ? selectedApps.contains(app.packageName) : true;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.choose_apps_title)
+                .setMultiChoiceItems(labels, checked, (dialog, which, isChecked) -> {
+                    checked[which] = isChecked;
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    selectedApps.clear();
+                    for (int i = 0; i < availableApps.size(); i++) {
+                        if (checked[i]) {
+                            selectedApps.add(availableApps.get(i).packageName);
+                        }
+                    }
+                    favoritesConfigured = true;
+                    getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
+                            .putStringSet(KEY_SELECTED_APPS, new java.util.HashSet<>(selectedApps))
+                            .putBoolean(KEY_FAVORITES_CONFIGURED, true)
+                            .apply();
+                    appsAdapter.setHomeSelection(selectedApps, favoritesConfigured);
+                    updateEmptyState();
+                })
+                .show();
+    }
+
+    private void startVoiceSearch() {
+        Intent voiceSearch = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        voiceSearch.putExtra(
+                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+        );
+        voiceSearch.putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_search_prompt));
+        try {
+            startActivityForResult(voiceSearch, REQUEST_VOICE_SEARCH);
+        } catch (ActivityNotFoundException exception) {
+            Toast.makeText(this, R.string.voice_search_unavailable, Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private void applyTheme() {
         int backgroundColor;
         int searchColor;
@@ -200,8 +291,8 @@ public class MainActivity extends Activity {
             iconBackgroundColor = Color.rgb(58, 58, 58);
             textColor = Color.WHITE;
         } else {
-            backgroundColor = Color.rgb(20, 24, 32);
-            searchColor = Color.rgb(39, 43, 52);
+            backgroundColor = Color.BLACK;
+            searchColor = Color.WHITE;
             iconBackgroundColor = Color.rgb(53, 62, 76);
             textColor = Color.WHITE;
         }
@@ -211,9 +302,11 @@ public class MainActivity extends Activity {
         searchBackground.setColor(searchColor);
         searchBackground.setCornerRadius(getResources().getDisplayMetrics().density * 24);
         searchContainer.setBackgroundDrawable(searchBackground);
-        searchField.setTextColor(textColor);
-        searchField.setHintTextColor(iconTheme == THEME_LIGHT
-                ? Color.rgb(95, 99, 104) : Color.rgb(185, 190, 198));
+        int searchTextColor = iconTheme == THEME_MONOCHROME ? Color.WHITE : Color.rgb(32, 33, 36);
+        searchField.setTextColor(searchTextColor);
+        searchField.setHintTextColor(Color.rgb(95, 99, 104));
+        voiceSearchButton.setColorFilter(iconTheme == THEME_MONOCHROME
+                ? Color.WHITE : Color.rgb(95, 99, 104));
         settingsButton.setTextColor(textColor);
         emptyState.setTextColor(iconTheme == THEME_LIGHT
                 ? Color.rgb(95, 99, 104) : Color.rgb(185, 190, 198));
@@ -224,7 +317,9 @@ public class MainActivity extends Activity {
         boolean isEmpty = appsAdapter.getCount() == 0;
         appsGrid.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         emptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
-        if (isEmpty && searchField.getText().length() > 0) {
+        if (isEmpty && favoritesConfigured && searchField.getText().length() == 0) {
+            emptyState.setText(R.string.no_selected_apps);
+        } else if (isEmpty && searchField.getText().length() > 0) {
             emptyState.setText(R.string.no_search_results);
         } else {
             emptyState.setText(R.string.no_apps);

@@ -17,15 +17,19 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 public class AppsAdapter extends BaseAdapter {
     private final Context context;
     private final List<AppInfo> allApps = new ArrayList<>();
     private final List<AppInfo> visibleApps = new ArrayList<>();
     private final LruCache<String, Drawable> roundedIconCache = new LruCache<>(32);
+    private final Set<String> selectedPackages = new HashSet<>();
     private String currentQuery = "";
+    private boolean favoritesConfigured;
     private int iconTheme;
     private int iconBackgroundColor = 0xff353e4c;
     private int textColor = 0xffffffff;
@@ -37,6 +41,13 @@ public class AppsAdapter extends BaseAdapter {
     public void setApps(List<AppInfo> apps) {
         allApps.clear();
         allApps.addAll(apps);
+        filter(currentQuery);
+    }
+
+    public void setHomeSelection(Set<String> packages, boolean configured) {
+        selectedPackages.clear();
+        selectedPackages.addAll(packages);
+        favoritesConfigured = configured;
         filter(currentQuery);
     }
 
@@ -56,8 +67,12 @@ public class AppsAdapter extends BaseAdapter {
         visibleApps.clear();
         String normalizedQuery = query.trim().toLowerCase(Locale.getDefault());
         for (AppInfo app : allApps) {
-            if (normalizedQuery.length() == 0
-                    || app.label.toLowerCase(Locale.getDefault()).contains(normalizedQuery)) {
+            boolean showOnHome = !favoritesConfigured
+                    || normalizedQuery.length() > 0
+                    || selectedPackages.contains(app.packageName);
+            boolean matchesQuery = normalizedQuery.length() == 0
+                    || app.label.toLowerCase(Locale.getDefault()).contains(normalizedQuery);
+            if (showOnHome && matchesQuery) {
                 visibleApps.add(app);
             }
         }
