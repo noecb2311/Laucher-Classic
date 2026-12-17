@@ -5,6 +5,7 @@ Lanzador de aplicaciones Android con cuadrícula, búsqueda y navegación por fo
 ## Compatibilidad y límites
 
 - El APK usa API mínima/objetivo 18 y bytecode Java 8 para el Android Runtime de BB10.
+- El workflow de Actions firma el APK con esquema v1, compatible con runtimes Android antiguos.
 - Es una aplicación Android con aspecto de lanzador; no reemplaza la pantalla de inicio nativa de BB10.
 - En BB10.3, el APK se puede instalar desde el Administrador de archivos al permitir la instalación desde otros orígenes; no hace falta convertirlo a BAR ni activar el modo desarrollador.
 

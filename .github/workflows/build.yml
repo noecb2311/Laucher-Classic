@@ -20,6 +20,28 @@ jobs:
        gradle-version: '8.2'
     - name: Build Debug APK
       run: gradle assembleDebug
+    - name: Sign APK for BlackBerry 10
+      shell: bash
+      run: |
+        APK="app/build/outputs/apk/debug/app-debug.apk"
+        SIGNED_APK="$RUNNER_TEMP/app-debug-bb10.apk"
+        SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+        APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+        test -x "$APKSIGNER"
+        "$APKSIGNER" sign \
+          --ks "$HOME/.android/debug.keystore" \
+          --ks-key-alias androiddebugkey \
+          --ks-pass pass:android \
+          --key-pass pass:android \
+          --min-sdk-version 18 \
+          --v1-signing-enabled true \
+          --v2-signing-enabled false \
+          --v3-signing-enabled false \
+          --v4-signing-enabled false \
+          --out "$SIGNED_APK" \
+          "$APK"
+        mv "$SIGNED_APK" "$APK"
+        "$APKSIGNER" verify --verbose "$APK"
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
