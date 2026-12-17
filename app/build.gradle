@@ -7,6 +7,13 @@ android {
     namespace 'com.tu.launcher'
     compileSdk 34
 
+    signingConfigs {
+        debug {
+            v1SigningEnabled true
+            v2SigningEnabled false
+        }
+    }
+
     defaultConfig {
         applicationId "com.tu.launcher"
         minSdk 18
