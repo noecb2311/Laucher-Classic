@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace 'com.tu.launcher'
-    compileSdk 18
+    compileSdk 16
     buildToolsVersion '35.0.0'
 
     signingConfigs {
@@ -16,8 +16,8 @@ android {
 
     defaultConfig {
         applicationId "com.tu.launcher"
-        minSdk 18
-        targetSdk 18
+        minSdk 16
+        targetSdk 16
         versionCode 1
         versionName "1.0"
     }
