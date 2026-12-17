@@ -8,6 +8,7 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.util.LruCache;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -109,7 +110,12 @@ public class AppsAdapter extends BaseAdapter {
         }
 
         AppInfo app = getItem(position);
-        holder.icon.setBackgroundColor(iconBackgroundColor);
+        GradientDrawable iconBackground = new GradientDrawable();
+        iconBackground.setColor(iconBackgroundColor);
+        iconBackground.setCornerRadius(
+                context.getResources().getDisplayMetrics().density * 13
+        );
+        holder.icon.setBackgroundDrawable(iconBackground);
         holder.icon.setImageDrawable(makeRoundedIcon(app));
         holder.name.setText(app.label);
         holder.name.setTextColor(textColor);

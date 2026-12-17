@@ -23,14 +23,13 @@
             android:paddingLeft="14dp"
             android:paddingRight="8dp">
 
-            <TextView
-                android:layout_width="32dp"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="G"
-                android:textColor="#4285F4"
-                android:textSize="24sp"
-                android:textStyle="bold" />
+            <com.tu.launcher.GoogleLogoView
+                android:id="@+id/googleSearchButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:clickable="true"
+                android:contentDescription="@string/google_search"
+                android:focusable="true" />
 
             <EditText
                 android:id="@+id/searchApps"

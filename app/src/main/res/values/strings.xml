@@ -1,10 +1,14 @@
 <resources>
     <string name="search_apps">Buscar con Google</string>
+    <string name="google_search">Buscar con Google</string>
+    <string name="google_search_unavailable">No se encontró un navegador para abrir Google</string>
     <string name="voice_search">Buscar por voz</string>
     <string name="voice_search_prompt">Di qué quieres buscar</string>
     <string name="voice_search_unavailable">La búsqueda por voz no está disponible</string>
     <string name="choose_apps_title">Elegir aplicaciones de inicio</string>
     <string name="choose_apps_button">Elegir apps</string>
+    <string name="search_installed_apps">Filtrar aplicaciones instaladas</string>
+    <string name="toggle_all_apps">Marcar o desmarcar todas</string>
     <string name="no_selected_apps">Pulsa «Elegir apps» para añadir aplicaciones a Inicio</string>
     <string name="no_apps">No hay aplicaciones disponibles</string>
     <string name="no_search_results">No se encontraron aplicaciones</string>
