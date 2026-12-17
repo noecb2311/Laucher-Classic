@@ -11,9 +11,12 @@ import androidx.recyclerview.widget.RecyclerView
 
 class AppsAdapter(
     private val context: Context,
-    private val apps: List<ResolveInfo>,
     private val onClick: (ResolveInfo) -> Unit
 ) : RecyclerView.Adapter<AppsAdapter.ViewHolder>() {
+
+    private var allApps: List<ResolveInfo> = emptyList()
+    private var visibleApps: List<ResolveInfo> = emptyList()
+    private var currentQuery: String = ""
 
     class ViewHolder(v: View) : RecyclerView.ViewHolder(v) {
         val icon: ImageView = v.findViewById(R.id.iconApp)
@@ -26,11 +29,28 @@ class AppsAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val app = apps[position]
+        val app = visibleApps[position]
         holder.icon.setImageDrawable(app.loadIcon(context.packageManager))
         holder.name.text = app.loadLabel(context.packageManager)
         holder.itemView.setOnClickListener { onClick(app) }
     }
 
-    override fun getItemCount() = apps.size
+    override fun getItemCount() = visibleApps.size
+
+    fun setApps(apps: List<ResolveInfo>) {
+        allApps = apps
+        filter(currentQuery)
+    }
+
+    fun filter(query: String) {
+        currentQuery = query
+        visibleApps = if (query.isBlank()) {
+            allApps
+        } else {
+            allApps.filter {
+                it.loadLabel(context.packageManager).toString().contains(query, ignoreCase = true)
+            }
+        }
+        notifyDataSetChanged()
+    }
 }

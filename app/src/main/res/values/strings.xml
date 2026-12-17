@@ -1,0 +1,5 @@
+<resources>
+    <string name="search_apps">Buscar aplicaciones</string>
+    <string name="no_apps">No hay aplicaciones disponibles</string>
+    <string name="no_search_results">No se encontraron aplicaciones</string>
+</resources>

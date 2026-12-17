@@ -1,12 +1,44 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="64dp"
-    android:height="64dp"
-    android:viewportWidth="64"
-    android:viewportHeight="64">
-    <path
-        android:fillColor="#263238"
-        android:pathData="M0,0h64v64h-64z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M14,14h14v14h-14zM36,14h14v14h-14zM14,36h14v14h-14zM36,36h14v14h-14z" />
-</vector>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <size android:width="64dp" android:height="64dp" />
+            <solid android:color="#263238" />
+        </shape>
+    </item>
+    <item
+        android:left="14dp"
+        android:top="14dp"
+        android:right="36dp"
+        android:bottom="36dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFF" />
+        </shape>
+    </item>
+    <item
+        android:left="36dp"
+        android:top="14dp"
+        android:right="14dp"
+        android:bottom="36dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFF" />
+        </shape>
+    </item>
+    <item
+        android:left="14dp"
+        android:top="36dp"
+        android:right="36dp"
+        android:bottom="14dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFF" />
+        </shape>
+    </item>
+    <item
+        android:left="36dp"
+        android:top="36dp"
+        android:right="14dp"
+        android:bottom="14dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFF" />
+        </shape>
+    </item>
+</layer-list>
