@@ -18,13 +18,13 @@ jobs:
       uses: gradle/actions/setup-gradle@v3
       with:
        gradle-version: '8.2'
-    - name: Install Android API 16 platform
+    - name: Install Android API 18 platform
       shell: bash
       run: |
         SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
         SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
         test -x "$SDKMANAGER"
-        "$SDKMANAGER" "platforms;android-16" "build-tools;35.0.0"
+        "$SDKMANAGER" "platforms;android-18" "build-tools;35.0.0"
     - name: Build Release APK
       run: gradle assembleDebug assembleRelease
     - name: Verify APK signature for BlackBerry 10

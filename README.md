@@ -4,7 +4,7 @@ Lanzador de aplicaciones Android con cuadrícula, búsqueda y navegación por fo
 
 ## Compatibilidad y límites
 
-- El APK compila contra Android API 16 y usa API mínima/objetivo 16, compatible con Android 4.1, más bytecode Java 8.
+- El APK compila contra Android API 18 y usa API mínima 17 y objetivo 27, como el APK de Google Translate probado en el BlackBerry Classic.
 - La app usa solo widgets Android nativos, sin Kotlin ni dependencias AndroidX.
 - El workflow de Actions genera una variante release no depurable, firmada con esquema v1 para runtimes Android antiguos, y publica el artefacto `app-release`.
 - Es una aplicación Android con aspecto de lanzador; no reemplaza la pantalla de inicio nativa de BB10.
